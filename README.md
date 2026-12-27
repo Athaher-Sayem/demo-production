@@ -4,6 +4,18 @@ A Django page with 1,000 images of 1 MB each, made to put a server under load. A
 
 [![CI](https://github.com/Athaher-Sayem/demo-production/actions/workflows/ci.yml/badge.svg)](https://github.com/Athaher-Sayem/demo-production/actions/workflows/ci.yml)
 
+## How it fits together
+
+```mermaid
+flowchart TD
+    W[wrk: 50 visitors at once] --> G[gunicorn: workers and threads]
+    G --> D[Django home page]
+    D -->|connection kept open| P[(PostgreSQL)]
+    G --> I[1 MB images]
+    W --> R[Requests per second]
+    CI[GitHub Actions, every pull request] --> W
+```
+
 ## Results
 
 50 visitors at the same time, 10 seconds for each row, on a GitHub machine with 4 processor cores that also runs PostgreSQL and the test program. No request failed.
