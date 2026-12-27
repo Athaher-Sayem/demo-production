@@ -46,3 +46,7 @@ The Dockerfile works with CapRover (`captain-definition`) or plain Docker. Setti
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST` | the database |
 | `DJANGO_HTTPS=1`, `DJANGO_CSRF_TRUSTED_ORIGINS` | when the site uses HTTPS |
 | `WEB_CONCURRENCY`, `WEB_THREADS` | workers and threads, 3 and 4 by default |
+
+## Licence
+
+[MIT](LICENSE).
