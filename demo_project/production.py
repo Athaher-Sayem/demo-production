@@ -31,6 +31,9 @@ DATABASES = {
         "PASSWORD": os.environ["POSTGRES_PASSWORD"],
         "HOST": os.environ.get("POSTGRES_HOST", "127.0.0.1"),
         "PORT": "5432",
+        # Keep the connection for the next visitor. Opening one takes longer than the queries.
+        "CONN_MAX_AGE": 60,
+        "CONN_HEALTH_CHECKS": True,
     }
 }
 

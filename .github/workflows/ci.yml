@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -r requirements-production.txt
+      - run: python manage.py test
+
+  load-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: demo
+          POSTGRES_USER: demo
+          POSTGRES_PASSWORD: only-for-this-test
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      DJANGO_SETTINGS_MODULE: demo_project.production
+      DJANGO_SECRET_KEY: only-for-this-test
+      DJANGO_ALLOWED_HOSTS: 127.0.0.1
+      POSTGRES_DB: demo
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: only-for-this-test
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: sudo apt-get update -qq && sudo apt-get install -qq wrk
+      - run: pip install -r requirements-production.txt
+      - run: python manage.py migrate --noinput
+      - run: time python manage.py seed_loadtest
+      - run: time python manage.py collectstatic --noinput
+      - run: nproc && sh loadtest.sh | tee -a "$GITHUB_STEP_SUMMARY"
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t demo .
